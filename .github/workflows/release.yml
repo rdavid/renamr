@@ -51,7 +51,7 @@ jobs:
       - uses: ruby/setup-ruby@v1.342.0
         with:
           ruby-version: '3.4'
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
       - run: gem build renamr.gemspec
       - run: gem push "renamr-$GITHUB_REF_NAME.gem"
       - env:
