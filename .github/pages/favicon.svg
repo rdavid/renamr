@@ -3,6 +3,10 @@ SPDX-FileCopyrightText: 2026 David Rabkin
 SPDX-License-Identifier: 0BSD
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <circle cx="12" cy="12" r="10.2" fill="#2b2b2b" stroke="#f0dfaf" stroke-width="2.2"/>
-  <text x="12" y="17.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" font-size="14.5" fill="#f0dfaf">r</text>
+  <rect x="1" y="3" width="4" height="4" rx="1" fill="#cc9393"/>
+  <rect x="7.5" y="3.5" width="8" height="3" rx="1.5" fill="#cc9393"/>
+  <rect x="1" y="10" width="4" height="4" rx="1" fill="#dfaf8f"/>
+  <rect x="7.5" y="10.5" width="12" height="3" rx="1.5" fill="#dfaf8f"/>
+  <rect x="1" y="17" width="4" height="4" rx="1" fill="#7f9f7f"/>
+  <rect x="7.5" y="17.5" width="15.5" height="3" rx="1.5" fill="#7f9f7f"/>
 </svg>
