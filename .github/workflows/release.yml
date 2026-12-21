@@ -24,6 +24,8 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      BUNDLE_WITHOUT: rubocop
     steps:
       - uses: actions/checkout@v7.0.1
         with:

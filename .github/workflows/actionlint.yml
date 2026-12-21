@@ -33,13 +33,15 @@ jobs:
         run: |
           srv=https://raw.githubusercontent.com/rhysd/actionlint
           ver=1.7.12
+          scr="$RUNNER_TEMP/download-actionlint.bash"
           curl \
             --fail \
             --location \
+            --output "$scr" \
             --silent \
             --show-error \
-            "$srv/v$ver/scripts/download-actionlint.bash" |
-            bash -s "$ver"
+            "$srv/v$ver/scripts/download-actionlint.bash"
+          bash "$scr" "$ver"
       - env:
           exe: ${{ steps.get.outputs.executable }}
         run: "$exe"

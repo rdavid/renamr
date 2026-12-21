@@ -3,7 +3,7 @@
 #
 # Runs the test suite with rake on every supported Ruby across Linux, macOS,
 # and Windows runners. Keeps fail-fast off, so one platform's failure does not
-# hide another's.
+# hide another's. Skips the RuboCop gems, which the tests do not need.
 ---
 name: rake
 'on':
@@ -40,11 +40,12 @@ jobs:
           - ubuntu-22.04-arm
           - ubuntu-24.04
           - ubuntu-24.04-arm
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
           - ubuntu-slim
           - windows-11-arm
           - windows-2022
           - windows-2025
-          - windows-2025-vs2026
         ruby:
           - '3.2'
           - '3.3'
@@ -58,6 +59,8 @@ jobs:
     name: Rake on ${{ matrix.os }} / Ruby ${{ matrix.ruby }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      BUNDLE_WITHOUT: rubocop
     steps:
       - uses: actions/checkout@v7.0.1
         with:

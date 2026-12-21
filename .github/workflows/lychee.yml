@@ -6,6 +6,8 @@
 # request with no path filter on purpose. A link can appear in any file.
 # The weekly schedule reports a dead link even when the repository is quiet.
 # The token raises the GitHub rate limit for the many github.com links.
+# Links to files in this repository resolve to the checkout, since lychee does
+# not retry a 503 from GitHub.
 ---
 name: lychee
 'on':
@@ -33,6 +35,9 @@ jobs:
           args: >-
             --max-retries 3
             --no-progress
+            --remap
+            'https://github.com/rdavid/renamr/blob/master/
+            file://${{ github.workspace }}/'
             '.github/**/*.yml'
             '.github/pages/*.html'
             Gemfile
