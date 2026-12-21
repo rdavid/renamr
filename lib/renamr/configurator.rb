@@ -4,6 +4,7 @@
 # SPDX-FileCopyrightText: 2018-2026 David Rabkin
 # SPDX-License-Identifier: 0BSD
 
+require 'io/console'
 require 'optparse'
 
 module Renamr
@@ -129,15 +130,18 @@ module Renamr
       @options[:len]
     end
 
-    # Returns the table width. Defaults to the terminal width, or 79 columns
-    # when the terminal width is unavailable.
+    # Returns the width of the console con, or 79 columns when there is no
+    # console or it does not tell its width.
+    def columns(con)
+      col = con.nil? ? 0 : con.winsize.last
+      col.positive? ? col : 79
+    rescue SystemCallError
+      79
+    end
+
+    # Returns the table width. Defaults to the terminal width.
     def wid
-      if @options[:wid].nil?
-        wid = `tput cols`
-        wid.to_s.empty? ? 79 : wid.to_i
-      else
-        @options[:wid].to_i
-      end
+      @options[:wid].nil? ? columns(IO.console) : @options[:wid].to_i
     end
   end
 end

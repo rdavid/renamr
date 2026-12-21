@@ -46,6 +46,25 @@ class TestConfigurator < Minitest::Test
     assert_equal(['x-', 5], [c.pre, c.beg])
   end
 
+  # Clears PATH, since finding the default width must not need any command.
+  def test_default_width
+    old = ENV.fetch('PATH')
+    ENV['PATH'] = ''
+    ARGV.clear
+
+    assert_operator(Renamr::Configurator.new.wid, :>=, 15)
+  ensure
+    ENV['PATH'] = old
+  end
+
+  def test_columns
+    con = Struct.new(:winsize)
+
+    assert_equal(120, cfg.columns(con.new([40, 120])))
+    assert_equal(79, cfg.columns(con.new([0, 0])))
+    assert_equal(79, cfg.columns(nil))
+  end
+
   def test_encoding
     Dir.mktmpdir do |tmp|
       dir = File.join(tmp, 'Папка')
