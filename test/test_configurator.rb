@@ -65,6 +65,15 @@ class TestConfigurator < Minitest::Test
     assert_equal(79, cfg.columns(nil))
   end
 
+  def test_substitution
+    c = cfg('--dst', 'y', '--src', 'x')
+
+    assert_equal(%w[x y], [c.src, c.dst])
+    c = cfg('--src', 'x')
+
+    assert_equal(['x', nil], [c.src, c.dst])
+  end
+
   def test_encoding
     Dir.mktmpdir do |tmp|
       dir = File.join(tmp, 'Папка')

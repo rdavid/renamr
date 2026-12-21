@@ -65,16 +65,17 @@ module Renamr
         o.banner = "Usage: #{File.basename($PROGRAM_NAME)} [options]."
         add(o)
       end.parse!
-      reject_extra
+      reject_misuse
       validate
     end
 
-    # Rejects arguments that belong to no option. Otherwise, a directory given
-    # without the dir option would leave the current one to be processed.
-    def reject_extra
-      return if ARGV.empty?
-
-      raise "Unexpected argument: #{ARGV.first}. Use --dir to set a directory."
+    # Rejects options that would not do what the user asked for. A directory
+    # given without the dir option would leave the current one to be processed.
+    # A replacement without a string to replace would have no effect.
+    def reject_misuse
+      arg = ARGV.first
+      raise "Unexpected argument: #{arg}. Use --dir to set a directory." if arg
+      raise 'Use --dst only together with --src.' if src.nil? && !dst.nil?
     end
 
     def validate

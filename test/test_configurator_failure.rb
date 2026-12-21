@@ -23,6 +23,13 @@ class TestConfiguratorFailure < Minitest::Test
     end
   end
 
+  def test_dst_without_src
+    ARGV.replace(['--wid', '20', '--dst', 'x'])
+    err = assert_raises(RuntimeError) { Renamr::Configurator.new }
+
+    assert_match(/--dst only together with --src/, err.message)
+  end
+
   def test_current_directory_survives
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'A B.txt'), '')
