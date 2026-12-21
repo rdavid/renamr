@@ -49,13 +49,17 @@ module Renamr
     end
 
     # Appends an increasing index to the name until it is no longer taken.
+    # Shortens the name when the index would push it over the length limit.
     def unique(dat, src, nme)
       dst = dat.map { |_, d| File.basename(d) }
       return nme unless held?(dst, src, nme)
 
       ext = File.extname(nme)
+      bas = File.basename(nme, ext)
       0.step do |i|
-        n = "#{File.basename(nme, ext)}-#{i}#{ext}"
+        sfx = "-#{i}#{ext}"
+        len = [ActionsFactory::LIMIT - sfx.length, 0].max
+        n = bas[0, len].sub(/-+$/, '') + sfx
         return n unless held?(dst, src, n)
       end
     end

@@ -6,6 +6,8 @@
 
 require 'fileutils'
 require 'minitest/autorun'
+require 'open3'
+require 'rbconfig'
 require 'tmpdir'
 require_relative '../lib/renamr'
 
@@ -49,6 +51,32 @@ class TestRenamer < Minitest::Test
       assert_equal(['x-y-0.txt', 'x-y.txt'], Dir.children(dir).sort)
       assert_equal('x y.txt', File.read(File.join(dir, 'x-y-0.txt')))
       assert_equal('x-y.txt', File.read(File.join(dir, 'x-y.txt')))
+    end
+  end
+
+  def test_collision_long
+    Dir.mktmpdir do |dir|
+      sfx = "#{'b' * 100}.txt"
+      write(dir, "#{'a' * 70} #{sfx}", "#{'a' * 70}_#{sfx}")
+      run_renamr(dir, '--act')
+      out = Dir.children(dir)
+
+      assert_equal(2, out.length)
+      assert_equal([143], out.map(&:length).uniq)
+      assert_equal(1, out.count { |n| n.end_with?('b-0.txt') })
+    end
+  end
+
+  def test_exit_status
+    Dir.mktmpdir do |dir|
+      write(dir, 'A B.txt')
+      bin = File.expand_path('../bin/renamr', __dir__)
+      out, sta = Open3.capture2e(
+        RbConfig.ruby, bin, '--wid', '60', '--act', '--dir', dir
+      )
+
+      assert_equal(0, sta.exitstatus, out)
+      assert_equal(['a-b.txt'], Dir.children(dir))
     end
   end
 

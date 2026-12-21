@@ -5,8 +5,10 @@
 # SPDX-FileCopyrightText: 2018-2026 David Rabkin
 # SPDX-License-Identifier: 0BSD
 #
-# Renames files in a directory using configured rules.
+# Renames files in a directory using configured rules. Exits with 1 when any
+# rename fails.
 
 require_relative '../lib/renamr'
 
 Renamr::Renamer.new.do
+exit 1 if Renamr::Reporter.failed?

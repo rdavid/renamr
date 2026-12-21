@@ -16,9 +16,10 @@ module Renamr
   # rubocop:disable-next Style/ClassVars
   class Reporter
     @@tim = Timer.new
-    @@sta = { moved: 0, unaltered: 0, failed: 0 }
 
+    # Resets the counters and sets the mode and the table width.
     def self.init(act, wid)
+      @@sta = { moved: 0, unaltered: 0, failed: 0 }
       @@act = act
       @@tbl = wid
       @@ttl = wid - 4
@@ -53,6 +54,10 @@ module Renamr
         rows: @row,
         style: { width: @@tbl }
       )
+    end
+
+    def self.failed?
+      @@sta[:failed].positive?
     end
 
     def self.stat_out

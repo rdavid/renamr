@@ -71,6 +71,7 @@ Optional steps cut, replace, or prepend text, add the modification time, and
 walk directories recursively.
 `renamr` only previews the changes by default.
 It renames nothing until you pass `--act`.
+It exits with 1 if any rename fails.
 ifndef::pages-build[The project has a {url-site}[website].]
 
 == Install
