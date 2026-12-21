@@ -149,6 +149,7 @@ renamr --dir ~/Downloads --act
 ----
 
 Add `--rec` to descend into subdirectories as well.
+It renames symbolic links but does not follow them.
 
 The optional steps run before the normalization.
 Each example below shows its result for `IMG 0042 Beach Trip.JPG`:

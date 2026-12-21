@@ -42,10 +42,13 @@ module Renamr
 
     # Returns true when nme is taken in the directory of src. A name is taken
     # when an earlier source moves to it, which dst lists, or when a file
-    # other than src already has it on disk.
+    # other than src already has it on disk. On a case-insensitive file system
+    # src itself has it when only the case differs. A link and its target are
+    # identical too, but have different names.
     def held?(dst, src, nme)
       pth = File.join(File.dirname(src), nme)
-      dst.include?(nme) || (File.exist?(pth) && !File.identical?(src, pth))
+      own = File.basename(src).casecmp?(nme) && File.identical?(src, pth)
+      dst.include?(nme) || (File.exist?(pth) && !own)
     end
 
     # Appends an increasing index to the name until it is no longer taken.
@@ -74,11 +77,17 @@ module Renamr
       out.nil? && !@cfg.lim? ? nme : out
     end
 
+    # Returns true when src is a directory to descend into. Leaves out
+    # symbolic links, since they can lead outside dir or form a loop.
+    def descend?(src)
+      @cfg.rec? && File.directory?(src) && !File.symlink?(src)
+    end
+
     # Computes new names for the entries of dir and passes them to move.
     # Skips hidden entries and the names that an action drops. Descends into
     # subdirectories when the rec option is set. Reads names as UTF-8 in any
     # locale, since the actions compare them with UTF-8 characters.
-    def do_dir(dir) # rubocop:disable Metrics/MethodLength, Metrics/CyclomaticComplexity, Metrics/AbcSize
+    def do_dir(dir) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
       raise "No such directory: #{dir}." unless File.directory?(dir)
 
       dat = []
@@ -87,7 +96,7 @@ module Renamr
       ent = Dir.entries(dir, encoding: 'UTF-8')
       ent.reject { |f| f.start_with?('.') }.sort.each do |nme|
         src = File.join(dir, nme)
-        do_dir(src) if @cfg.rec? && File.directory?(src)
+        do_dir(src) if descend?(src)
         nme = convert(act, nme)
         next if nme.nil?
 
