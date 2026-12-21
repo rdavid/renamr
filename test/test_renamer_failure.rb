@@ -53,6 +53,35 @@ class TestRenamerFailure < Minitest::Test
     end
   end
 
+  # Runs renamr with arg on dir and returns its report.
+  def run_renamr(dir, *arg)
+    ARGV.replace(['--wid', '60', '--act', '--dir', dir, *arg])
+    capture_io { Renamr::Renamer.new.do }.first
+  end
+
+  def test_short_name
+    Dir.mktmpdir do |dir|
+      ['A.txt', 'Long Name.txt'].each { |n| File.write(File.join(dir, n), '') }
+      out = run_renamr(dir, '--prepend', 'x,8')
+
+      assert_match(/Real: 1 moved, 1 failed/, out)
+      assert_equal(['A.txt', 'long-namxe.txt'], Dir.children(dir).sort)
+    end
+  end
+
+  def test_unreadable_directory
+    Dir.mktmpdir do |dir|
+      sub = File.join(dir, 'A Sub')
+      Dir.mkdir(sub, 0o000)
+      skip('Permissions have no effect.') if File.readable?(sub)
+      File.write(File.join(dir, 'B C.txt'), '')
+      out = run_renamr(dir, '--rec')
+
+      assert_match(/Real: 1 moved, 1 failed/, out)
+      assert_equal(['A Sub', 'b-c.txt'], Dir.children(dir).sort)
+    end
+  end
+
   def test_exit_status
     with_file do |dir|
       out, sta = run_bin(dir)

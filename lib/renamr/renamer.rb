@@ -18,7 +18,8 @@ module Renamr
     end
 
     # Renames each source to its destination when the act option is set, then
-    # prints the report. Reports a failure and keeps going on errors.
+    # prints the report. Reports a failure and keeps going on errors. A
+    # destination can also be the error that prevented finding a new name.
     def move(dir, dat) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
       rep = Reporter.new(File.expand_path(dir))
       dat.each do |src, dst|
@@ -27,6 +28,8 @@ module Renamr
           next
         end
         begin
+          raise dst if dst.is_a?(StandardError)
+
           File.rename(src, dst) if @cfg.act?
           rep.add(File.basename(src), File.basename(dst))
         rescue StandardError => e
@@ -54,7 +57,7 @@ module Renamr
     # Appends an increasing index to the name until it is no longer taken.
     # Shortens the name when the index would push it over the length limit.
     def unique(dat, src, nme)
-      dst = dat.map { |_, d| File.basename(d) }
+      dst = dat.map(&:last).grep(String) { |d| File.basename(d) }
       return nme unless held?(dst, src, nme)
 
       ext = File.extname(nme)
@@ -83,25 +86,29 @@ module Renamr
       @cfg.rec? && File.directory?(src) && !File.symlink?(src)
     end
 
+    # Adds the source and the destination of the entry nme of dir to dat.
+    # Descends into the entry first when needed. Adds nothing when an action
+    # drops the name, and the error instead of the destination on a failure.
+    def plan(act, dat, dir, nme)
+      src = File.join(dir, nme)
+      do_dir(src) if descend?(src)
+      out = convert(act, nme)
+      dat << [src, File.join(dir, unique(dat, src, out))] unless out.nil?
+    rescue StandardError => e
+      dat << [src, e]
+    end
+
     # Computes new names for the entries of dir and passes them to move.
-    # Skips hidden entries and the names that an action drops. Descends into
-    # subdirectories when the rec option is set. Reads names as UTF-8 in any
-    # locale, since the actions compare them with UTF-8 characters.
-    def do_dir(dir) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
+    # Skips hidden entries. Reads names as UTF-8 in any locale, since the
+    # actions compare them with UTF-8 characters.
+    def do_dir(dir)
       raise "No such directory: #{dir}." unless File.directory?(dir)
 
       dat = []
       act = @fac.produce(dir)
-
       ent = Dir.entries(dir, encoding: 'UTF-8')
       ent.reject { |f| f.start_with?('.') }.sort.each do |nme|
-        src = File.join(dir, nme)
-        do_dir(src) if descend?(src)
-        nme = convert(act, nme)
-        next if nme.nil?
-
-        nme = unique(dat, src, nme)
-        dat << [src, File.join(dir, nme)]
+        plan(act, dat, dir, nme)
       end
       move(dir, dat) if dat.any?
     end
