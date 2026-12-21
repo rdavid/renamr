@@ -5,8 +5,10 @@
 # read-only permissions, so a failing build is never published and the
 # dependencies never see the release credentials. The publish job installs no
 # dependencies. Its id-token:write permission authenticates the push to
-# RubyGems with OIDC, so no stored credentials are needed. Its contents:write
-# permission lets the last step create a GitHub release with generated notes.
+# RubyGems with OIDC, so no stored credentials are needed. The github job
+# attaches the same gem to a GitHub release with generated notes, which needs
+# contents:write. It is separate, so it can run again after a failure without
+# pushing the gem twice, which RubyGems rejects.
 ---
 name: release
 'on':
@@ -44,7 +46,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
@@ -55,8 +57,25 @@ jobs:
           ruby-version: '3.4'
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
       - run: gem build renamr.gemspec
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: gem
+          path: renamr-*.gem
+          if-no-files-found: error
+          overwrite: true
       - run: gem push "renamr-$GITHUB_REF_NAME.gem"
+  github:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: gem
       - env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \

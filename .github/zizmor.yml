@@ -2,8 +2,12 @@
 # SPDX-License-Identifier: 0BSD
 #
 # Actions are pinned to release tags, not commit hashes, by convention.
+# The gem workflow installs the gem it has just built, outside any lockfile.
 ---
 rules:
+  adhoc-packages:
+    ignore:
+      - gem.yml
   unpinned-uses:
     config:
       policies:

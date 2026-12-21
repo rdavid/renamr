@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 David Rabkin
+# SPDX-License-Identifier: 0BSD
+#
+# Builds the gem, installs it without Bundler, and runs the installed command.
+# Catches a missing file or an undeclared dependency before a release tag.
+# Uses the same Ruby as the release workflow.
+---
+name: gem
+'on':
+  pull_request:
+    paths: &paths
+      - .github/workflows/gem.yml
+      - LICENSE
+      - README.adoc
+      - bin/**
+      - lib/**
+      - renamr.gemspec
+  push:
+    branches: [master]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: sh
+jobs:
+  gem:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1.349.0
+        with:
+          ruby-version: '3.4'
+      - run: gem build --output renamr.gem renamr.gemspec
+      - run: gem install --no-document ./renamr.gem
+      - run: |
+          renamr --version
+          renamr --dir "$GITHUB_WORKSPACE/lib"
