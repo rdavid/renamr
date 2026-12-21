@@ -46,6 +46,18 @@ class TestConfigurator < Minitest::Test
     assert_equal(['x-', 5], [c.pre, c.beg])
   end
 
+  def test_encoding
+    Dir.mktmpdir do |tmp|
+      dir = File.join(tmp, 'Папка')
+      Dir.mkdir(dir)
+      c = cfg('--dir', dir.b, '--src', (+'май').force_encoding('US-ASCII'))
+
+      assert_equal(Encoding::UTF_8, c.dir.encoding)
+      assert(c.dir.end_with?('Папка'))
+      assert_equal('май', c.src)
+    end
+  end
+
   def test_validation
     assert_raises(RuntimeError) { cfg('--dir', '/no/such/dir') }
     assert_raises(RuntimeError) { cfg('--wid', '10') }

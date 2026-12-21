@@ -59,6 +59,7 @@ module Renamr
 
     def initialize
       @options = {}
+      ARGV.map! { |a| utf(a) }
       OptionParser.new do |o|
         o.banner = "Usage: #{File.basename($PROGRAM_NAME)} [options]."
         add(o)
@@ -68,13 +69,20 @@ module Renamr
 
     def validate
       if dir.nil?
-        @options[:dir] = Dir.pwd
+        @options[:dir] = utf(Dir.pwd)
       else
         raise "No such directory: #{dir}." unless File.directory?(dir)
 
         @options[:dir] = File.expand_path(dir)
       end
       raise "Table width must be at least 15 characters: #{wid}." if wid < 15
+    end
+
+    # Marks str as UTF-8 when the locale defines no encoding for its
+    # characters, as under cron or in a minimal container.
+    def utf(str)
+      enc = [Encoding::US_ASCII, Encoding::BINARY]
+      enc.include?(str.encoding) ? str.dup.force_encoding('UTF-8') : str
     end
 
     def act?

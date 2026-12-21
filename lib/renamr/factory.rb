@@ -9,6 +9,7 @@ require_relative 'auto_localization'
 require_relative 'char'
 require_relative 'date'
 require_relative 'downcase'
+require_relative 'keep'
 require_relative 'manual_localization'
 require_relative 'omit'
 require_relative 'point'
@@ -32,6 +33,7 @@ module Renamr
     # Returns the ordered actions to apply to every name in dir. With the lim
     # option, returns only the actions that shorten long names. Otherwise,
     # PointAction runs first, while the last dot still marks the extension.
+    # KeepAction runs before a prefix can hide that nothing else is left.
     def produce(dir) # rubocop:disable Metrics/AbcSize
       if @cfg.lim?
         [
@@ -48,6 +50,7 @@ module Renamr
           CharAction.new,
           RuToEnAction.new,
           AutoLocalizationAction.new,
+          KeepAction.new,
           @cfg.mod? ? PrependDateAction.new(dir) : nil,
           @cfg.pre.nil? ? nil : PrependAction.new(@cfg.beg, @cfg.pre),
           ASCIIValidatorAction.new,

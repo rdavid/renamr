@@ -67,6 +67,35 @@ class TestRenamer < Minitest::Test
     end
   end
 
+  def test_unreadable
+    Dir.mktmpdir do |dir|
+      nme = ['!!!.txt', '写真', '日本語.txt']
+      write(dir, *nme)
+      out, = run_renamr(dir, '--act')
+
+      assert_match(/3 unaltered/, out)
+      run_renamr(dir, '--act', '--mod', '--prepend', 'x-')
+
+      out = Dir.children(dir, encoding: 'UTF-8')
+
+      assert_equal(nme, out.map(&:unicode_normalize).sort)
+    end
+  end
+
+  def test_locale
+    Dir.mktmpdir do |dir|
+      write(dir, 'Отчёт за май.txt')
+      bin = File.expand_path('../bin/renamr', __dir__)
+      out, sta = Open3.capture2e(
+        { 'LC_ALL' => 'C' },
+        RbConfig.ruby, bin, '--wid', '60', '--act', '--dir', dir
+      )
+
+      assert_equal(0, sta.exitstatus, out)
+      assert_equal(['otchjot-za-may.txt'], Dir.children(dir))
+    end
+  end
+
   def test_exit_status
     Dir.mktmpdir do |dir|
       write(dir, 'A B.txt')

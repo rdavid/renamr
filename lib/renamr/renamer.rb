@@ -64,20 +64,31 @@ module Renamr
       end
     end
 
+    # Runs nme through the actions and returns the result. When an action
+    # rejects the name, returns nil with the lim option, so the entry is
+    # skipped, and the unchanged name otherwise.
+    def convert(act, nme)
+      out = nme
+      act.each { |a| a.set(nme) }
+      act.each { |a| break if (out = a.do(out)).nil? } # rubocop:disable Style/CombinableLoops
+      out.nil? && !@cfg.lim? ? nme : out
+    end
+
     # Computes new names for the entries of dir and passes them to move.
     # Skips hidden entries and the names that an action drops. Descends into
-    # subdirectories when the rec option is set.
-    def do_dir(dir) # rubocop:disable Metrics/MethodLength, Metrics/CyclomaticComplexity, Metrics/AbcSize, Metrics/PerceivedComplexity
+    # subdirectories when the rec option is set. Reads names as UTF-8 in any
+    # locale, since the actions compare them with UTF-8 characters.
+    def do_dir(dir) # rubocop:disable Metrics/MethodLength, Metrics/CyclomaticComplexity, Metrics/AbcSize
       raise "No such directory: #{dir}." unless File.directory?(dir)
 
       dat = []
       act = @fac.produce(dir)
 
-      Dir.entries(dir).reject { |f| f.start_with?('.') }.sort.each do |nme|
+      ent = Dir.entries(dir, encoding: 'UTF-8')
+      ent.reject { |f| f.start_with?('.') }.sort.each do |nme|
         src = File.join(dir, nme)
         do_dir(src) if @cfg.rec? && File.directory?(src)
-        act.each { |a| a.set(nme) }
-        act.each { |a| break if (nme = a.do(nme)).nil? } # rubocop:disable Style/CombinableLoops
+        nme = convert(act, nme)
         next if nme.nil?
 
         nme = unique(dat, src, nme)
