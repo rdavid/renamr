@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: 0BSD
 #
 # Audits the workflows for security issues with zizmor. Uses the token to
-# look up the pinned actions online.
+# look up the pinned actions online. Reports findings as annotations.
 ---
 name: zizmor
 'on':
@@ -29,6 +29,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - run: pipx run zizmor==1.33.1 .
+      - run: pipx run zizmor==1.33.1 --format github .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

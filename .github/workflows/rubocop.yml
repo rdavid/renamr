@@ -3,13 +3,24 @@
 #
 # Lints the Ruby code with RuboCop through reviewdog. Pull requests get
 # inline review comments, and pushes get a check run. Needs checks:write and
-# pull-requests:write to post them.
+# pull-requests:write to post them. Runs only when Ruby code or its
+# configuration changes.
 ---
 name: rubocop
 'on':
   pull_request:
+    paths: &paths
+      - '**.rb'
+      - .github/workflows/rubocop.yml
+      - .rubocop.yml
+      - Gemfile
+      - Gemfile.lock
+      - Rakefile
+      - bin/**
+      - renamr.gemspec
   push:
     branches: [master]
+    paths: *paths
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,16 +1,25 @@
 # SPDX-FileCopyrightText: 2023-2026 David Rabkin
 # SPDX-License-Identifier: 0BSD
+#
+# Opens one pull request per dependency with a Conventional Commits subject:
+# ci(deps) for actions and build(deps) for gems.
 ---
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    commit-message:
+      prefix: ci
+      include: scope
     schedule:
       interval: daily
     cooldown:
       default-days: 7
   - package-ecosystem: bundler
     directory: /
+    commit-message:
+      prefix: build
+      include: scope
     schedule:
       interval: daily
     cooldown:
