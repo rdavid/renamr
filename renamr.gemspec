@@ -18,15 +18,15 @@ Gem::Specification.new do |s|
   s.license = '0BSD'
   s.author = 'David Rabkin'
   s.email = 'david@rabkin.co.il'
-  s.homepage = 'https://github.com/rdavid/renamr'
+  s.homepage = 'https://rdavid.github.io/renamr'
   s.files = `git ls-files -z bin lib LICENSE README.adoc`.split("\x0")
   s.executables = s.files.grep(%r{^bin/}) { |f| File.basename(f) }
   s.extra_rdoc_files = ['LICENSE', 'README.adoc']
   s.metadata = {
-    'bug_tracker_uri' => "#{s.homepage}/issues",
+    'bug_tracker_uri' => 'https://github.com/rdavid/renamr/issues',
     'homepage_uri' => s.homepage,
     'rubygems_mfa_required' => 'true',
-    'source_code_uri' => s.homepage
+    'source_code_uri' => 'https://github.com/rdavid/renamr'
   }
   s.add_dependency 'ellipsized', '~> 0.3'
   s.add_dependency 'i18n', '~> 1.15'
