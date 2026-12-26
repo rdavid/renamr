@@ -15,7 +15,7 @@ require_relative '../lib/renamr'
 class TestRenamer < Minitest::Test
   # Runs renamr with arg on dir and hides its report.
   def run_renamr(dir, *arg)
-    ARGV.replace(['--wid', '60', '--dir', dir, *arg])
+    ARGV.replace(['--dir', dir, '--wid', '60', *arg])
     capture_io { Renamr::Renamer.new.do }
   end
 
@@ -88,7 +88,7 @@ class TestRenamer < Minitest::Test
       bin = File.expand_path('../bin/renamr', __dir__)
       out, sta = Open3.capture2e(
         { 'LC_ALL' => 'C' },
-        RbConfig.ruby, bin, '--wid', '60', '--act', '--dir', dir
+        RbConfig.ruby, bin, '--act', '--dir', dir, '--wid', '60'
       )
 
       assert_equal(0, sta.exitstatus, out)
@@ -101,7 +101,7 @@ class TestRenamer < Minitest::Test
       write(dir, 'A B.txt')
       bin = File.expand_path('../bin/renamr', __dir__)
       out, sta = Open3.capture2e(
-        RbConfig.ruby, bin, '--wid', '60', '--act', '--dir', dir
+        RbConfig.ruby, bin, '--act', '--dir', dir, '--wid', '60'
       )
 
       assert_equal(0, sta.exitstatus, out)

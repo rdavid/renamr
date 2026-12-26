@@ -29,9 +29,9 @@ class TestConfigurator < Minitest::Test
 
   def test_flags
     Dir.mktmpdir do |dir|
-      c = cfg('--act', '--rec', '--mod', '--lim', '--dir', dir)
+      c = cfg('--act', '--dir', dir, '--lim', '--mod', '--rec')
 
-      %i[act? rec? mod? lim?].each { |k| assert_predicate(c, k) }
+      %i[act? lim? mod? rec?].each { |k| assert_predicate(c, k) }
       assert_equal(File.expand_path(dir), c.dir)
     end
   end

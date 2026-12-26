@@ -36,13 +36,13 @@ class TestRenamerFailure < Minitest::Test
     RUBY
     Open3.capture2e(
       RbConfig.ruby, '-r', LIB, '-e', src, '--',
-      '--wid', '60', '--act', '--dir', dir
+      '--act', '--dir', dir, '--wid', '60'
     )
   end
 
   def test_rename
     with_file do |dir|
-      ARGV.replace(['--wid', '60', '--act', '--dir', dir])
+      ARGV.replace(['--act', '--dir', dir, '--wid', '60'])
       ren = Renamr::Renamer.new
       ren.define_singleton_method(:unique) { |*| BAD }
       out, = capture_io { ren.do }
@@ -55,7 +55,7 @@ class TestRenamerFailure < Minitest::Test
 
   # Runs renamr with arg on dir and returns its report.
   def run_renamr(dir, *arg)
-    ARGV.replace(['--wid', '60', '--act', '--dir', dir, *arg])
+    ARGV.replace(['--act', '--dir', dir, '--wid', '60', *arg])
     capture_io { Renamr::Renamer.new.do }.first
   end
 

@@ -145,7 +145,9 @@ Review the table, then repeat the command with `--act` to apply it:
 
 [,sh]
 ----
-renamr --dir ~/Downloads --act
+renamr \
+  --act \
+  --dir ~/Downloads
 ----
 
 Add `--rec` to descend into subdirectories as well.
@@ -156,20 +158,22 @@ Each example below shows its result for `IMG 0042 Beach Trip.JPG`:
 
 [,sh]
 ----
-# Replaces Beach with Sea, case-sensitively: img-0042-sea-trip.jpg.
-renamr --src Beach --dst Sea
-
 # Removes 4 characters from position 1: 0042-beach-trip.jpg.
 renamr --cut 1,4
 
-# Prepends a string at position 0: 2024-img-0042-beach-trip.jpg.
-renamr --prepend 2024-,0
+# Shortens only the names longer than 143 characters.
+renamr --lim
 
 # Prepends the modification date: 20261108-img-0042-beach-trip.jpg.
 renamr --mod
 
-# Shortens only the names longer than 143 characters.
-renamr --lim
+# Prepends a string at position 0: 2024-img-0042-beach-trip.jpg.
+renamr --prepend 2024-,0
+
+# Replaces Beach with Sea, case-sensitively: img-0042-sea-trip.jpg.
+renamr \
+  --dst Sea \
+  --src Beach
 ----
 
 == License

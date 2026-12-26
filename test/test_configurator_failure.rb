@@ -34,7 +34,7 @@ class TestConfiguratorFailure < Minitest::Test
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'A B.txt'), '')
       out, sta = Open3.capture2e(
-        RbConfig.ruby, BIN, '--wid', '60', '/other', '--act', chdir: dir
+        RbConfig.ruby, BIN, '--act', '--wid', '60', '/other', chdir: dir
       )
 
       assert_equal(1, sta.exitstatus, out)

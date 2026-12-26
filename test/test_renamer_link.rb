@@ -12,7 +12,7 @@ require_relative '../lib/renamr'
 class TestRenamerLink < Minitest::Test
   # Runs renamr with arg on dir and returns its report.
   def run_renamr(dir, *arg)
-    ARGV.replace(['--wid', '60', '--dir', dir, *arg])
+    ARGV.replace(['--dir', dir, '--wid', '60', *arg])
     capture_io { Renamr::Renamer.new.do }.first
   end
 
